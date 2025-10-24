@@ -1,0 +1,17 @@
+FROM apache/hadoop:3.4.1
+USER root
+
+ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=on
+
+RUN set -eux; \
+  curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh -o /tmp/miniforge.sh; \
+  bash /tmp/miniforge.sh -b -p /opt/conda; \
+  rm -f /tmp/miniforge.sh; \
+  /opt/conda/bin/conda install -y python=3.11 pip && \
+  /opt/conda/bin/conda clean -afy; \
+  ln -sf /opt/conda/bin/python /usr/local/bin/python; \
+  ln -sf /opt/conda/bin/python /usr/local/bin/python3; \
+  ln -sf /opt/conda/bin/pip /usr/local/bin/pip
+
+ENV PATH="/opt/conda/bin:${PATH}"
+USER hadoop

@@ -1,0 +1,34 @@
+x-hadoop-base: &hadoop-image
+  image: hadoop-python:3.4.1
+  build:
+    context: .
+    dockerfile: Dockerfile.hadoop-python
+  env_file:
+    - ./config
+
+services:
+  namenode:
+    <<: *hadoop-image
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    ports:
+      - "9870:9870"
+    environment:
+      ENSURE_NAMENODE_DIR: "/tmp/hadoop-root/dfs/name"
+
+  datanode:
+    <<: *hadoop-image
+    command: ["hdfs", "datanode"]
+
+  resourcemanager:
+    <<: *hadoop-image
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./test.sh:/opt/test.sh
+
+  nodemanager:
+    <<: *hadoop-image
+    command: ["yarn", "nodemanager"]
